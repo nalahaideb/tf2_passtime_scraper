@@ -24,11 +24,13 @@ id_list = get_data(data)
 
 #remove this after we fix things and ensure we can continually write without crashing and losing too much data
 temp_stop = 0
+
 for log in id_list:
   if temp_stop >= 1000:
     break
   temp_stop += 1
-  try:    
+  try:
+    #get the match data out of the log DB
     with urllib.request.urlopen(url + log) as response:
       match_data = response.read().decode('utf-8')
       match_data = match_data.readlines()
@@ -42,6 +44,7 @@ for log in id_list:
           
         except Exception as f:
           opn = None
+          print("EXCEPTION: %s" % f)
           while opn != 'y' or opn != 'N':
             x = input("TERMINAL FAILURE: %s not matched, continue? (y/N)" % normalized_UID)
           if (opn == 'y'):
