@@ -121,18 +121,18 @@ def fetch_logs(url, offset):
 
 #RETURNS: list of partially cleaned fields, handled by clean_map_data() in tools.py when making LogFile class
 #------------------------------------------------------------------
-def clean_map_logs(ls, prev_total):
+def clean_map_logs(ls):
   ret_ls = []
   work_list = re.split('{|}|\n', ls)
   pass_list = []
   SPACES_re = re.compile(" {1,}\Z")
   INT_re = re.compile("\"total\": [0-9]{1,}")
   total = INT_re.search(ls)
-  print("total =", total)
+  #print("total =", total)
   total = ls[:total.end()]
-  print("total =", total)
+  #print("total =", total)
   total = total[total.rfind(" ") + 1:]
-  print("total =", total)
+  #print("total =", total)
   
   for entry in work_list:
 
@@ -162,7 +162,7 @@ def clean_map_logs(ls, prev_total):
       i += 6
     else:
       i += 1
-  return ret_ls, prev_total
+  return ret_ls, int(total)
 
 #------------------------------------------------------------------
 #write all existing logfiles into the savefile buffer (if it isnt already there)
@@ -195,7 +195,7 @@ def write_LogFile_buffer_to_file(log_table):
       
   #combine dictionary remnants
   log_table |= unsaved_logs
-  with open(os.getcwd() + "/log_table.txt", "w") as logwrite:
+  with open(os.getcwd() + "/log_table.txt", "a+") as logwrite:
     f = ''
   
     for entry in log_table:
@@ -212,13 +212,14 @@ def write_LogFile_buffer_to_file(log_table):
 #------------------------------------------------------------------
 #testbed
 #------------------------------------------------------------------
-total = 2000
+total = offset + 1
 while offset < total:
-  print("offset =", offset, "total =", total)
+  print("COUNTER:  [offset =", offset, "total =", total, ']')
   logs = fetch_logs(pass_time_url, '&' + url_offset + str(offset))
-  print("cleaning %s logs..." % len(logs))
-  logs, total = clean_map_logs(logs, total)
-  print("saving %s logs to buffer..." % len(logs)) 
+  print("CLEANING: [cleaning %s logs...]" % len(logs))
+  logs, total = clean_map_logs(logs)
+  print("SAVING:   [saving %s logs to buffer...]" % len(logs)) 
   save_LogFile_buffer(logs)
   write_LogFile_buffer_to_file(log_table)
   offset += limit
+  print('\n\n\n')
